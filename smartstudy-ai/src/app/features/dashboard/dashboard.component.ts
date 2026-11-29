@@ -39,27 +39,29 @@ import { StudyGoalDbService } from '../../core/services/study-goal-db.service';
   template: `
     <section class="intro">
       <span class="eyebrow">Your learning space</span>
-      <h1 class="page-title">Welcome back to studying.</h1>
-      <p class="muted">Choose a subject to practice, or pick up where you left off.</p>
+      <h2 class="page-title">Turn your next session into progress.</h2>
+      <p class="muted">Set a goal, practice, and use your results to decide what to review next.</p>
     </section>
     <section class="summary" aria-label="Study summary">
-      <div class="panel stat"><span>Subjects</span><strong>{{ subjectProgress().length }}</strong></div>
-      <div class="panel stat"><span>Sessions this week</span><strong>{{ totalSessions() }}</strong></div>
-      <div class="panel stat"><span>Average progress</span><strong>{{ completionRate() }}%</strong></div>
+      <div class="panel stat"><span>Topics practiced</span><strong>{{ learner.profile().topics.length }}</strong></div>
+      <div class="panel stat"><span>Answers submitted</span><strong>{{ learner.profile().attempts.length }}</strong></div>
+      <div class="panel stat"><span>Correct answers</span><strong>{{ correctAnswers() }}</strong></div>
     </section>
     <section aria-labelledby="courses-title">
-      <div class="section-heading"><h2 id="courses-title">Subjects</h2><span class="muted">Sample progress</span></div>
+      <div class="section-heading"><h2 id="courses-title">Choose your next step</h2></div>
       <div class="course-grid">
-        @for (row of subjectProgress(); track row.subject) {
-          <a class="panel course-card" routerLink="/flashcards" [attr.aria-label]="'Practice ' + row.subject">
-            <span class="course-icon" aria-hidden="true">{{ row.subject.charAt(0) }}</span>
-            <h3>{{ row.subject }}</h3>
-            <p>Explore the practice questions</p>
-            <div class="progress-track" role="progressbar" [attr.aria-label]="row.subject + ' progress'" [attr.aria-valuenow]="row.completedPercent" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" [style.width.%]="row.completedPercent"></div></div>
-            <small>{{ row.completedPercent }}% complete</small>
-            <span class="open">Open practice →</span>
-          </a>
-        }
+        <a class="panel course-card" routerLink="/flashcards">
+          <span class="course-icon" aria-hidden="true">P</span>
+          <h3>Practice questions</h3>
+          <p>Build confidence with feedback and questions matched to your progress.</p>
+          <span class="open">Open practice →</span>
+        </a>
+        <a class="panel course-card" href="#goal-title">
+          <span class="course-icon" aria-hidden="true">G</span>
+          <h3>Set a study goal</h3>
+          <p>Choose a clear target for your next study session.</p>
+          <span class="open">Set your goal →</span>
+        </a>
       </div>
     </section>
     <section class="panel goal" aria-labelledby="mastery-title">
@@ -75,7 +77,7 @@ import { StudyGoalDbService } from '../../core/services/study-goal-db.service';
         <p>No practice evidence yet. <a routerLink="/flashcards">Start practicing</a>.</p>
       }
     </section>
-    <section class="panel goal" aria-labelledby="goal-title">
+    <section class="panel goal" aria-labelledby="goal-title" tabindex="-1">
       <h2 id="goal-title">Your study goal</h2>
       <p>A small goal gives each session a clear direction.</p>
       <form (submit)="saveGoal(); $event.preventDefault()">
@@ -91,16 +93,7 @@ export class DashboardComponent {
   private readonly goalDb = inject(StudyGoalDbService);
   readonly currentGoal = signal(this.goalDb.loadGoal());
   readonly draftGoal = signal(this.currentGoal());
-  readonly subjectProgress = signal([
-    { subject: 'Math', completedPercent: 80 },
-    { subject: 'Physics', completedPercent: 60 },
-    { subject: 'English', completedPercent: 90 },
-  ]);
-  readonly totalSessions = signal(14);
-  readonly completionRate = computed(() => {
-    const progress = this.subjectProgress();
-    return progress.length ? Math.round(progress.reduce((sum, row) => sum + row.completedPercent, 0) / progress.length) : 0;
-  });
+  readonly correctAnswers = computed(() => this.learner.profile().attempts.filter(attempt => attempt.correct).length);
   onGoalInput(event: Event): void { this.draftGoal.set((event.target as HTMLInputElement | null)?.value ?? ''); }
   saveGoal(): void {
     const goal = this.draftGoal().trim();

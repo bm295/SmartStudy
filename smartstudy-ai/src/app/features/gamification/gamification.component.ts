@@ -6,6 +6,8 @@ import { Component, computed, signal } from '@angular/core';
   template: `
     <section>
       <h2>Gamification</h2>
+      <p>XP represents points for study activity. Badges mark milestones, and a streak counts consecutive days of activity.</p>
+      <p>The values below are examples; earning rewards and tracking streaks are not yet available.</p>
       <p>XP hiện tại: {{ xp() }}</p>
       <p>Level: {{ level() }}</p>
       <p>Badge mới nhất: {{ latestBadge() }}</p>

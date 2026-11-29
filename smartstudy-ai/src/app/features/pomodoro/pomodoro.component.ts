@@ -6,6 +6,8 @@ import { Component, computed, signal } from '@angular/core';
   template: `
     <section>
       <h2>Pomodoro Focus Mode</h2>
+      <p>Short, focused sessions can help you make steady progress while leaving time for breaks.</p>
+      <p>Example summary: a working timer and session tracking are not yet available.</p>
       <p>Phiên focus hoàn thành hôm nay: {{ focusSessions() }}</p>
       <p>Tổng phút tập trung: {{ focusedMinutes() }}</p>
     </section>

@@ -1,13 +1,15 @@
 ﻿<section class="practice-header">
       <span class="eyebrow">Practice session</span>
       <h1 class="page-title">Study questions</h1>
-      <p class="muted">Choose an answer to see feedback and an explanation.</p>
+      <p class="muted">Questions adapt to your topic mastery. Choose an answer to see feedback and an explanation.</p>
+      <p class="muted">{{ notesGenerationMessage }}</p>
     </section>
     <div class="practice-layout">
     <section class="panel question-card">
       @if (currentQuestion(); as card) {
         <div class="question-top"><span>Question {{ currentIndex() + 1 }} of {{ questions.length }}</span><span>{{ Math.round((currentIndex() / questions.length) * 100) }}% complete</span></div>
         <div class="mini-progress" aria-hidden="true"><span [style.width.%]="(currentIndex() / questions.length) * 100"></span></div>
+        <p class="muted">{{ card.topic }} · Difficulty {{ card.difficulty }} / 3</p>
         <h2>{{ card.question }}</h2>
         <div class="answers" role="group" aria-label="Answer choices">
           @for (option of card.options; track index; let index = $index) {

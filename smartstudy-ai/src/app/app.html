@@ -11,4 +11,27 @@
     <a class="account-link" routerLink="/auth">Account <span aria-hidden="true">↗</span></a>
   </div>
 </header>
-<main class="page-shell"><router-outlet /></main>
+<main class="page-shell">
+  @if (isHome()) {
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="hero-eyebrow">Make room for learning</span>
+        <h1 id="hero-title">Make time for better studying.</h1>
+        <p>Set a study goal, practice at your level, and see which topics need more attention.</p>
+        <div class="hero-actions">
+          <a class="hero-primary" href="#goal-title">Start planning</a>
+          <a class="hero-secondary" href="#how-it-works">See how it works</a>
+        </div>
+      </div>
+      <div class="hero-steps" id="how-it-works" tabindex="-1">
+        <h2>How it works</h2>
+        <ol>
+          <li><strong>Set a goal</strong><span>Give your next session a clear purpose.</span></li>
+          <li><strong>Practice</strong><span>Answer questions matched to your progress.</span></li>
+          <li><strong>See your progress</strong><span>Find topics that need another look.</span></li>
+        </ol>
+      </div>
+    </section>
+  }
+  <router-outlet />
+</main>

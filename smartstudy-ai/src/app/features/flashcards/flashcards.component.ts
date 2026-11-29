@@ -1,20 +1,7 @@
-﻿import { Component, computed, inject, signal } from '@angular/core';
-
+import { Component, inject, signal } from '@angular/core';
 import { LearnerModelService } from '../../core/services/learner-model.service';
-import { Difficulty } from '../../core/models/learner.models';
-
-interface PracticeQuestion {
-  id: string;
-  topic: string;
-  difficulty: Difficulty;
-  question: string;
-  options: string[];
-  correctIndex: number;
-  explanation: string;
-}
-
-const FIRST_QUESTION_INDEX = 0;
-const INITIAL_CORRECT_COUNT = 0;
+import { selectPracticeQuestion } from './adaptive-practice';
+import { PRACTICE_QUESTIONS } from './practice-questions';
 
 @Component({
   selector: 'smartstudy-flashcards',
@@ -25,47 +12,37 @@ const INITIAL_CORRECT_COUNT = 0;
 export class FlashcardsComponent {
   private readonly learner = inject(LearnerModelService);
   readonly Math = Math;
-  readonly questions: PracticeQuestion[] = [
-    {
-      id: 'math-derivative-1', topic: 'Calculus', difficulty: 2,
-      question: 'What is a derivative?',
-      options: ['The limit of a rate of change', 'The area under a curve', 'A constant value'],
-      correctIndex: 0,
-      explanation: 'A derivative describes the instantaneous rate at which a function changes.',
-    },
-    {
-      id: 'http-auth-1', topic: 'HTTP authentication', difficulty: 1,
-      question: 'What does HTTP 401 mean?',
-      options: ['Not Found', 'Unauthorized', 'Internal Server Error'],
-      correctIndex: 1,
-      explanation: 'HTTP 401 means the request lacks valid authentication credentials.',
-    },
-  ];
-
-  readonly currentIndex = signal(FIRST_QUESTION_INDEX);
+  readonly notesGenerationMessage = 'Generating flashcards and practice questions from your notes is planned. For now, try the sample practice questions below.';
+  readonly questions = PRACTICE_QUESTIONS;
+  private readonly seenIds = new Set<string>();
+  readonly currentIndex = signal(0);
   readonly selectedIndex = signal<number | null>(null);
-  readonly correctCount = signal(INITIAL_CORRECT_COUNT);
-  readonly currentQuestion = computed(() => this.questions[this.currentIndex()] ?? null);
+  readonly correctCount = signal(0);
+  // Snapshot the question so recording an answer cannot change its feedback.
+  readonly currentQuestion = signal(selectPracticeQuestion(this.questions, this.learner.profile(), this.seenIds));
 
   chooseAnswer(index: number): void {
     const question = this.currentQuestion();
-    if (!question || this.selectedIndex() !== null || index < 0 || index >= question.options.length) return;
-
+    if (!question || this.selectedIndex() !== null || !Number.isInteger(index) || index < 0 || index >= question.options.length) return;
     this.selectedIndex.set(index);
     this.learner.recordAnswer({ questionId: question.id, topic: question.topic, difficulty: question.difficulty, correct: index === question.correctIndex });
-    if (index === question.correctIndex) this.correctCount.update((count) => count + 1);
+    if (index === question.correctIndex) this.correctCount.update(count => count + 1);
   }
 
   nextQuestion(): void {
-    if (this.selectedIndex() === null) return;
-    this.currentIndex.update((index) => index + 1);
+    const question = this.currentQuestion();
+    if (!question || this.selectedIndex() === null) return;
+    this.seenIds.add(question.id);
+    this.currentIndex.update(index => index + 1);
+    this.currentQuestion.set(selectPracticeQuestion(this.questions, this.learner.profile(), this.seenIds));
     this.selectedIndex.set(null);
   }
 
   restart(): void {
-    this.currentIndex.set(FIRST_QUESTION_INDEX);
+    this.seenIds.clear();
+    this.currentIndex.set(0);
     this.selectedIndex.set(null);
-    this.correctCount.set(INITIAL_CORRECT_COUNT);
+    this.correctCount.set(0);
+    this.currentQuestion.set(selectPracticeQuestion(this.questions, this.learner.profile(), this.seenIds));
   }
 }
-

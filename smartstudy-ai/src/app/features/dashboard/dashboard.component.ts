@@ -1,4 +1,5 @@
 ﻿import { Component, computed, inject, signal } from '@angular/core';
+import { LearnerModelService } from '../../core/services/learner-model.service';
 import { RouterLink } from '@angular/router';
 import { StudyGoalDbService } from '../../core/services/study-goal-db.service';
 
@@ -61,6 +62,19 @@ import { StudyGoalDbService } from '../../core/services/study-goal-db.service';
         }
       </div>
     </section>
+    <section class="panel goal" aria-labelledby="mastery-title">
+      <h2 id="mastery-title">Your topic mastery</h2>
+      <p>Estimated from practice answers, not task completion. Topics with less evidence are less reliable.</p>
+      @for (row of learner.profile().topics; track row.topic) {
+        <div>
+          <strong>{{ row.topic }}</strong>
+          <div class="progress-track" role="progressbar" [attr.aria-label]="row.topic + ' estimated mastery'" [attr.aria-valuenow]="row.mastery" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" [style.width.%]="row.mastery"></div></div>
+          <p>{{ row.mastery }}% estimated mastery · {{ row.correct }}/{{ row.attempts }} correct</p>
+        </div>
+      } @empty {
+        <p>No practice evidence yet. <a routerLink="/flashcards">Start practicing</a>.</p>
+      }
+    </section>
     <section class="panel goal" aria-labelledby="goal-title">
       <h2 id="goal-title">Your study goal</h2>
       <p>A small goal gives each session a clear direction.</p>
@@ -73,6 +87,7 @@ import { StudyGoalDbService } from '../../core/services/study-goal-db.service';
   `,
 })
 export class DashboardComponent {
+  readonly learner = inject(LearnerModelService);
   private readonly goalDb = inject(StudyGoalDbService);
   readonly currentGoal = signal(this.goalDb.loadGoal());
   readonly draftGoal = signal(this.currentGoal());
